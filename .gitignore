@@ -83,6 +83,7 @@ logs/
 project.md
 log_full.md
 ib_gateway_droplet_runbook.md
+python_notes.md
 .claude/
 
 # ===== Misc (if used) =====
@@ -100,3 +101,6 @@ notebooks/explo_ishares_holdings.ipynb
 notebooks/explo_phase3.ipynb
 notebooks/explo_phase12.ipynb
 notebooks/crsp95-25_strat-research.ipynb
+notebooks/explo_ib_identifiers.ipynb
+
+

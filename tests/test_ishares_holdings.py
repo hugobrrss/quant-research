@@ -132,10 +132,10 @@ def test_validate_reports_all_failures():
     holdings.loc[1,"sector"] = "Tech"
     with pytest.raises(ValueError) as exc:
         validate_holdings(holdings,AS_OF,today=date(2026, 12, 31))
-        msg = str(exc.value)
-        assert "row count" in msg
-        assert "unknown sectors" in msg
-        assert "days before today" in msg
+    msg = str(exc.value)
+    assert "row count" in msg
+    assert "unknown sectors" in msg
+    assert "days before today" in msg
 
 def test_validate_stale_as_of():
     holdings = make_holdings()

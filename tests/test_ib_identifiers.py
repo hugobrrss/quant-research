@@ -147,9 +147,9 @@ def test_duplicate_con_id():
     df.loc[1,'con_id'] = df.loc[0,'con_id']
     with pytest.raises(ValueError) as exc:
         validate_identifiers(df)
-        msg = str(exc.value)
-        assert "duplicated con_id" in msg
-        assert "['R0', 'R1']" in msg
+    msg = str(exc.value)
+    assert "duplicated con_id" in msg
+    assert "['R0', 'R1']" in msg
 
 
 def test_unresolved_none_not_duplicates():
@@ -166,6 +166,6 @@ def test_all_failures():
     df.loc[1, 'con_id'] = df.loc[0, 'con_id']
     with pytest.raises(ValueError) as exc:
         validate_identifiers(df)
-        msg = str(exc.value)
-        assert "duplicated con_id" in msg
-        assert "resolved share" in msg
+    msg = str(exc.value)
+    assert "duplicated con_id" in msg
+    assert "resolved share" in msg

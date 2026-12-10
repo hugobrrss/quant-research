@@ -65,6 +65,7 @@ def identifiers_from_details(details_by_ticker: dict[str, list]) -> pd.DataFrame
         logger.warning("%d tickers unresolved: %s", len(unresolved), unresolved)
     if ambiguous:
         logger.warning("%d tickers ambiguous: %s", len(ambiguous), ambiguous)
+
     return df
 
 

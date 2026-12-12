@@ -1,29 +1,31 @@
 # Quant Research
 
-An independent, production-grade pipeline and infrastructure for systematic equity
-research, built around the Interactive Brokers API and deployed on a cloud server.
+This repo is an independent, production-grade pipeline for systematic quantitative investing. Everything is built around the Interactive Brokers API and deployed on a cloud server.
 
-This is a personal research project. The data pipeline and supporting
-infrastructure are the mature part of the codebase.  
-The modelling, strategy, and execution layers are research-stage and currently under development.
+This is a personal project to give me hands-on experience on quantitative research and quantitative investing. The data pipeline and the supporting
+infrastructure are the mature part of the project, already live and running.  
+The modelling, strategy, and execution layers are currently under development.
 
 ## Status
 **Complete**
 - Data pipeline: automated fetching, validation, cleaning, and feature engineering
   for about 1000-ticker equity universe via the IB API, with a weekly incremental update.
+- The universe tracks the constituents of the Russell1000, which are fetched weekly from an ETF-replicating fund.  
 - Infrastructure: headless IB Gateway on a Linux cloud server (systemd-supervised,
   auto-login), a scheduled pipeline timer, a gateway healthcheck with Telegram
   alerting and auto-restart. 
-- Prediction models: baseline, tree-based, and neural-net return-prediction models
-  (exploratory).
+
 
 **In progress**
-- First strategy: cross-sectional momentum strategy currently at notebook/backtest stage (first-pass, intentionally simple to get things rolling).
-- Execution: IB Gateway connection and monitoring in place; order management,
+- Execution: Order management,
   position tracking, and a live paper-trading layer under development.
+- First strategy: sector-neutral cross-sectional equity momentum strategy (first-pass, intentionally simple to get things rolling).
 
 **Planned**
 - Additional strategies (managed futures, systematic global macro).
+
+## Deployment
+Infrastructure runs on a Linux cloud server. IB Gateway runs headless under `Xvfb`, and is updated only manually. Login is automated with IBC: the Gateway restarts daily without re-logging and the weekly full login is handled automatically. The pipeline is supervised by `systemd`: Xvfb and the Gateway start at boot and restart on crash, a timer runs the data pipeline every Friday after the US close, and a failed run sends a Telegram alert. A healthcheck on the API runs every ten minutes and alerts via Telegram after three consecutive failures before restarting the Gateway.
 
 ## Project Structure
 
@@ -33,7 +35,7 @@ quant-research/
 ├── data/
 │ ├── research/ # full-history research datasets (gitignored)
 │ └── production/ # rolling 2-year production dataset (gitignored)
-├── notebooks/ # research and exploration
+├── notebooks/ # research and exploration (gitignored)
 ├── src/
 │ ├── data_pipelines/ # fetchers, validators, feature engineering, runners
 │ ├── models/ # exploratory return-prediction models
@@ -44,11 +46,5 @@ quant-research/
 └── .env # secrets, gitignored         
 ```
 
-## Setup
 
-```bash
-pip install -r requirements.txt
-```
-Running the pipeline requires an Interactive Brokers account and a local `.env`
-(credentials and configuration are not tracked).
 

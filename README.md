@@ -35,7 +35,7 @@ quant-research/
 ├── data/
 │ ├── research/ # full-history research datasets (gitignored)
 │ ├── production/ # rolling 2-year production dataset (gitignored)
-│ └── universe/ # full-history research datasets (gitignored)
+│ └── universe/ # weekly Russell 1000 membership snapshots + raw iShares holdings (gitignored)
 ├── notebooks/ # research and exploration (gitignored)
 ├── src/
 │ ├── paths.py  # single source of paths

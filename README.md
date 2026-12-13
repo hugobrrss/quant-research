@@ -10,7 +10,7 @@ The modelling, strategy, and execution layers are currently under development.
 **Complete**
 - Data pipeline: automated fetching, validation, cleaning, and feature engineering
   for about 1000-ticker equity universe via the IB API, with a weekly incremental update.
-- The universe tracks the constituents of the Russell1000, which are fetched weekly from an ETF-replicating fund.  
+- The universe tracks the constituents of the Russell 1000, which are fetched weekly from an ETF-replicating fund.  
 - Infrastructure: headless IB Gateway on a Linux cloud server (systemd-supervised,
   auto-login), a scheduled pipeline timer, a gateway healthcheck with Telegram
   alerting and auto-restart. 
@@ -31,18 +31,21 @@ Infrastructure runs on a Linux cloud server. IB Gateway runs headless under `Xvf
 
 ```
 quant-research/
-├── config/ # config files, API settings, YAML universes
+├── config/ # YAML universes
 ├── data/
 │ ├── research/ # full-history research datasets (gitignored)
-│ └── production/ # rolling 2-year production dataset (gitignored)
+│ ├── production/ # rolling 2-year production dataset (gitignored)
+│ └── universe/ # full-history research datasets (gitignored)
 ├── notebooks/ # research and exploration (gitignored)
 ├── src/
+│ ├── paths.py  # single source of paths
 │ ├── data_pipelines/ # fetchers, validators, feature engineering, runners
 │ ├── models/ # exploratory return-prediction models
 │ ├── strategies/ # strategy logic (in development)
 │ └── execution/ # IB connection, gateway healthcheck, notifications
 ├── tests/
 ├── requirements.txt
+├── requirements-dev.txt
 └── .env # secrets, gitignored         
 ```
 

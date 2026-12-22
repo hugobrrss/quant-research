@@ -39,11 +39,10 @@ COLUMNS = {"Ticker": "ticker", "Name": "name", "Sector": "sector",
 MIN_ROWS, MAX_ROWS = 990, 1040
 MAX_AGE_DAYS = 7
 REQUIRED_COLUMNS = ["ticker", "name", "sector", "price", "market_value"]
-GICS_SECTORS = {
-    "Communication", "Consumer Discretionary", "Consumer Staples", "Energy",
+GICS_SECTORS = {"Communication", "Consumer Discretionary", "Consumer Staples", "Energy",
     "Financials", "Health Care", "Industrials", "Information Technology",
-    "Materials", "Real Estate", "Utilities",
-}
+    "Materials", "Real Estate", "Utilities"}
+ALLOWED_SECTORS = GICS_SECTORS | {"Other"}  # iShares label for holdings not yet classified
 
 # --- I/O: the only functions touching network or disk ---
 
@@ -63,6 +62,7 @@ def save_raw(content: bytes, raw_dir: Path = UNIVERSE_RAW_DIR) -> Path:
 
 # --- Pure logic: text / DataFrames in, data out ---
 
+
 def parse_as_of_date(text: str) -> date:
     """
     Returns the holdings 'as of' date from the text metadata block.
@@ -73,6 +73,7 @@ def parse_as_of_date(text: str) -> date:
             raw = line.split(",", maxsplit=1)[1].strip().strip('"')
             return datetime.strptime(raw, "%b %d, %Y").date()
     raise ValueError(f"'{AS_OF_LABEL}' not found in text metadata")
+
 
 def parse_holdings_table(text: str) -> pd.DataFrame:
     """Locate the table (header line to first blank line) and parse it as CSV."""
@@ -87,6 +88,7 @@ def parse_holdings_table(text: str) -> pd.DataFrame:
     table_text = text[parse_start:parse_end]
     return pd.read_csv(io.StringIO(table_text), thousands=",", na_values="-")
 
+
 def filter_equities(raw: pd.DataFrame) -> pd.DataFrame:
     """
     Filters the raw parsed datea: only equities and tickers with valid pattern, traded on known stock exchanges
@@ -98,6 +100,20 @@ def filter_equities(raw: pd.DataFrame) -> pd.DataFrame:
     dropped = equities.loc[~keep, ["Ticker", "Name", "Exchange"]]
     logger.info("Dropped %s equity rows:\n%s", len(dropped), dropped.to_string(index=False))
     return equities.loc[keep, list(COLUMNS)].rename(columns=COLUMNS)
+
+
+def combine_split_holdings(holdings: pd.DataFrame) -> pd.DataFrame:
+    """Combine lines of the same security (same ticker, name, exchange), e.g. split lots during reconstitution."""
+    keys = ["ticker", "name", "exchange"]
+    split = holdings.loc[holdings.duplicated(keys, keep=False), "ticker"].unique().tolist()
+    if split:
+        logger.info("Combined split lines for: %s", split)
+    combined = holdings.groupby(keys, sort=False, dropna=False).agg(
+        market_value=("market_value", "sum"), sector=("sector", "first"),
+        price=("price", "first"), location=("location", "first"),
+    ).reset_index()
+    return combined[list(COLUMNS.values())]
+
 
 def validate_holdings(holdings: pd.DataFrame, as_of: date, today: date) -> None:
     """
@@ -123,7 +139,7 @@ def validate_holdings(holdings: pd.DataFrame, as_of: date, today: date) -> None:
     if bad:
         failures.append(f"non-positive price or market value: {bad}")
 
-    unknown = set(holdings["sector"].dropna()) - GICS_SECTORS
+    unknown = set(holdings["sector"].dropna()) - ALLOWED_SECTORS
     if unknown:
         failures.append(f"unknown sectors: {sorted(unknown)}")
 
@@ -140,7 +156,7 @@ def validate_holdings(holdings: pd.DataFrame, as_of: date, today: date) -> None:
 def holdings_from_text(text: str, today: date) -> tuple[date, pd.DataFrame]:
     """Parse, filter and validate a holdings file's text."""
     as_of = parse_as_of_date(text)
-    holdings = filter_equities(parse_holdings_table(text))
+    holdings = combine_split_holdings(filter_equities(parse_holdings_table(text)))
     validate_holdings(holdings, as_of, today)
     return as_of, holdings
 

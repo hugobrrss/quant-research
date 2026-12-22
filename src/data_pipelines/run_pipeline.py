@@ -9,13 +9,13 @@ Fetches, validates, processes, and stores market data. In particular, the pipeli
 import yaml
 import pandas as pd
 import logging
-from datetime import datetime, date
-from pathlib import Path
+from datetime import datetime
 from src.data_pipelines.validator import validate_pipeline_data
 from src.data_pipelines.processor import process_pipeline_data
 import src.data_pipelines.features_equities as feat
 from src.execution.ib_connection import IBConnection
 from src.data_pipelines.ib_fetcher import fetch_historical_data
+from src.paths import EQUITY_UNIVERSES_FILE, PRODUCTION_DIR
 
 # set up logging
 logging.basicConfig(level=logging.INFO)
@@ -37,20 +37,17 @@ def run_equity_pipeline(universe: str) -> None:
     """
 
     # Obtain the list of tickers from the config file
-    project_root = Path(__file__).parent.parent.parent
-    config_path = project_root / "config" / "equity_universes.yaml"
-    with open(config_path, 'r') as f:
+    with open(EQUITY_UNIVERSES_FILE, 'r') as f:
         config = yaml.safe_load(f)
 
     if universe not in config:
-        raise ValueError(f"Universe '{universe}' not found in {config_path}")
+        raise ValueError(f"Universe '{universe}' not found in {EQUITY_UNIVERSES_FILE}")
 
     tickers = config[universe]
 
     date_today = datetime.now().date()
 
-    project_root = Path(__file__).parent.parent.parent  # this assumes src/data_pipelines
-    data_path = project_root / "data" / "production" / f"{universe}_production.parquet"
+    data_path = PRODUCTION_DIR / f"{universe}_production.parquet"
 
     # Load current data
     if not data_path.exists():
@@ -85,7 +82,6 @@ def run_equity_pipeline(universe: str) -> None:
 
     finally:
         conn.disconnect()
-
 
     # Validate raw data
     validation_dict = validate_pipeline_data(data_raw, tickers, "incremental", date_today.strftime("%Y-%m-%d"))
@@ -129,8 +125,10 @@ def run_equity_pipeline(universe: str) -> None:
     logger.info(f"Pipeline run for {date_today} completed")
     logger.info(f"Final data has {len(df_features)} rows for {df_features['ticker'].nunique()} tickers")
 
+
 if __name__ == "__main__":
     import sys
+
     if len(sys.argv) != 2:
         print("Usage: python -m src.data_pipelines.run_pipeline <universe>")
         sys.exit(1)

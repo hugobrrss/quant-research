@@ -6,12 +6,13 @@ from fredapi import Fred
 from dotenv import load_dotenv
 import os
 import yaml
-from pathlib import Path
+from src.paths import MACRO_UNIVERSES_FILE, ENV_FILE
 
 logger = logging.getLogger(__name__)
 
-load_dotenv()
+load_dotenv(ENV_FILE)
 fred = Fred(api_key=os.getenv("FRED_API_KEY"))
+
 
 def fetch_fred_series(series_ids: list[str],
                       start_date: str = None,
@@ -54,13 +55,11 @@ def fetch_macro_universe(group_names: list[str], start_date: str = None, end_dat
     """
     This function fetches all the variables from a macro universe, defined in a YAML file.
     Args:
-        - group_name: name of the macro universe, must be in the file /config/macro_universe.yaml
+        - group_name: name of the macro universe, must be in MACRO_UNIVERSES_FILE
         - start_date: format 'YYYY-MM-DD'
         - end_date: format 'YYYY-MM-DD'
     """
-    project_root = Path(__file__).parent.parent.parent # this assumes src/execution
-    raw_path = project_root / "config" / "macro_universes.yaml"
-    with open(raw_path, "r") as f:
+    with open(MACRO_UNIVERSES_FILE, "r") as f:
         config = yaml.safe_load(f)
 
     series_ids = []

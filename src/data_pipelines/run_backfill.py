@@ -5,13 +5,13 @@ This script is designed as a one-off task, to be run manually when starting a ne
 import yaml
 import logging
 import pandas as pd
-from datetime import date, timedelta
+from datetime import date
 from dateutil.relativedelta import relativedelta
-from pathlib import Path
 from src.data_pipelines.validator import validate_pipeline_data
 from src.data_pipelines.processor import process_pipeline_data
 from src.execution.ib_connection import IBConnection
 from src.data_pipelines.ib_fetcher import fetch_historical_data
+from src.paths import RESEARCH_DIR, PRODUCTION_DIR, EQUITY_UNIVERSES_FILE
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -34,16 +34,14 @@ def run_backfill(universe: str, start_date: str, end_date: str) -> None:
            multiple calls of at most one year each.
     """
 
-    project_root = Path(__file__).parent.parent.parent  # this assumes src/data_pipelines
-    data_research = project_root / "data" / "research" / f"{universe}_research.parquet"
-    data_production = project_root / "data" / "production" / f"{universe}_production.parquet"
+    data_research = RESEARCH_DIR / f"{universe}_research.parquet"
+    data_production = PRODUCTION_DIR / f"{universe}_production.parquet"
 
-    config_path = project_root / "config" / "equity_universes.yaml"
-    with open(config_path, 'r') as f:
+    with open(EQUITY_UNIVERSES_FILE, 'r') as f:
         config = yaml.safe_load(f)
 
     if universe not in config:
-        raise ValueError(f"Universe '{universe}' not found in {config_path}")
+        raise ValueError(f"Universe '{universe}' not found in {EQUITY_UNIVERSES_FILE}")
 
     tickers = config[universe]
 

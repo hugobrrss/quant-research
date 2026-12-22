@@ -6,9 +6,9 @@ import logging
 from ib_async import IB
 import os
 from dotenv import load_dotenv
-load_dotenv()
+from src.paths import ENV_FILE
 
-
+load_dotenv(ENV_FILE)
 
 logger = logging.getLogger(__name__)
 

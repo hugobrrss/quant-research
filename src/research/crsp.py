@@ -11,7 +11,7 @@ SICCD	Standard Industrial Classification (SIC) industry code.
 TICKER	Stock ticker symbol.
 COMNAM	Company name.
 PRC	    Closing price of the security (always positive - absolute value taken on original variable).
-VOL	    Daily trading volume (in shares, in hundreds for standard CRSP stock files).
+VOL	    Daily trading volume (in shares)
 RET	    Daily regular stock return (decimal format).
 DLRET	Delisting return (decimal format).
 SHROUT	Number of shares outstanding (in thousands).
